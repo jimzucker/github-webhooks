@@ -157,8 +157,12 @@ Requires Ruby 3.4 or newer. The published image ships **Ruby 3.4** (see the `Doc
 3. Start the server; it listens on port 4567:
 
    ```
-   bundle exec ruby github_webhooks.rb
+   APP_ENV=production bundle exec ruby github_webhooks.rb
    ```
+
+   `APP_ENV=production` is required for real deliveries. Without it Sinatra
+   runs in development mode and answers `403 Host not permitted` to any request
+   addressed to a domain name, such as an ngrok URL.
 
 4. To expose your port for development:
 
@@ -195,7 +199,7 @@ CI runs this on Ruby 3.4 (required to pass) and Ruby 4.0 (advisory).
 
 ##### Building the image
 
-Every merge to `master` publishes a multi-architecture (`linux/amd64` + `linux/arm64`) image to Docker Hub via `.github/workflows/publish.yml`, so you normally do not need to build by hand. For local one-offs:
+Every merge to `master` that passes CI publishes a multi-architecture (`linux/amd64` + `linux/arm64`) image to Docker Hub via `.github/workflows/publish.yml`, so you normally do not need to build by hand. For local one-offs:
 
 ```
 ./build.sh --local   # build for this machine only

@@ -19,6 +19,10 @@ RUN bundle install && rm -rf /usr/local/bundle/cache
 
 FROM ruby:3.4-slim AS runtime
 
+# Without this Sinatra starts in development mode, where it answers 403 "Host
+# not permitted" to any Host header that is not localhost, a .test name or an
+# IP address -- i.e. to every real delivery from GitHub through a domain name.
+ENV APP_ENV=production
 ENV BUNDLE_FROZEN=true
 ENV BUNDLE_WITHOUT=test
 
