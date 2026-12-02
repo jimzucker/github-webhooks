@@ -67,6 +67,13 @@ post_raw() {
   fi
 }
 
+# $1 Host header, $2 event, $3 body -- correctly signed.
+post_as_host() {
+  curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/github_webhook" \
+    -H "Host: $1" -H 'Content-Type: application/json' -H "X-GitHub-Event: $2" \
+    -H "X-Hub-Signature-256: sha256=$(sign "$3")" -d "$3"
+}
+
 get() {
   curl -s -o /dev/null -w '%{http_code}' "$BASE$1"
 }
@@ -98,6 +105,11 @@ check "legacy sha1-only signature is rejected" 401 \
 # --- normal operation -------------------------------------------------------
 check "POST /github_webhook (non-repository object)" 200 "$(post organization "$IGNORED")"
 check "POST /github_webhook (repository/deleted)" 200 "$(post repository "$REPO_DELETED")"
+# GitHub delivers to a domain name, not 127.0.0.1. Sinatra's development mode
+# answers 403 to any Host that is not local, so this catches the image starting
+# without APP_ENV=production.
+check "POST /github_webhook (public Host header)" 200 \
+  "$(post_as_host webhooks.example.com repository "$REPO_DELETED")"
 check "GET /nope (unknown route)" 404 "$(get /nope)"
 check "POST /github_webhook (malformed JSON)" 400 "$(post repository 'not json')"
 

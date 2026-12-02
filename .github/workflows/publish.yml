@@ -2,8 +2,14 @@ name: Publish
 
 # Replaces the Docker Hub autobuild referenced in build.sh, which stopped
 # running in 2020 and left the published image six years stale.
+#
+# Runs only after CI has passed on a push to master, so a commit that breaks the
+# specs or the smoke test is never published as :latest. It used to trigger on
+# the push itself, in parallel with CI, and published regardless of the result.
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [master]
   workflow_dispatch:
 
@@ -11,8 +17,18 @@ jobs:
   publish:
     name: Push multi-arch image to Docker Hub
     runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
+    env:
+      # The commit CI actually tested. On workflow_run, github.sha is whatever
+      # master points at now, which may be a later commit.
+      SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SOURCE_SHA }}
 
       # Secrets are not available to job-level `if:`, so gate the push on a step
       # output instead. Without this the workflow would fail red on every merge
@@ -51,6 +67,6 @@ jobs:
           push: true
           tags: |
             jimzucker/github-webhooks:latest
-            jimzucker/github-webhooks:${{ github.sha }}
+            jimzucker/github-webhooks:${{ env.SOURCE_SHA }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
