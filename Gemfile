@@ -14,7 +14,7 @@ gem 'sinatra', '~> 4.2'
 gem 'rackup', '~> 2.3'
 gem 'puma', '~> 8.1'
 
-gem 'json', '~> 2.21'
+gem 'json', '~> 3.2'
 gem 'java-properties', '~> 0.3'
 
 # Excluded from the runtime image via BUNDLE_WITHOUT in the Dockerfile.
