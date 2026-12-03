@@ -22,5 +22,5 @@ group :test do
   gem 'minitest', '~> 6.1'
   gem 'rack-test', '~> 2.3'
   gem 'rake', '~> 13.4'
-  gem 'webmock', '~> 3.26'
+  gem 'webmock', '~> 4.0'
 end
